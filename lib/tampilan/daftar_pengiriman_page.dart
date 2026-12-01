@@ -8,6 +8,7 @@ import '../widget/ringkasan_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'stok_page.dart';
+import 'order_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
   const DaftarPengirimanPage({super.key, this.onModeGelapBerubah});
@@ -118,6 +119,16 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
               );
             },
           ),
+          IconButton(
+            tooltip: 'Order dari layanan web',
+            icon: const Icon(Icons.cloud_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const OrderPage()),
+              );
+            },
+          ),
         ],
       ),
       body: Column(
@@ -150,7 +161,9 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
               alignment: Alignment.centerLeft,
               child: Text(
                 'Menampilkan ${_hasilSaring.length} dari ${_daftar.length} data',
-                style: Theme.of(context).textTheme.bodySmall
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
                     ?.copyWith(color: Colors.grey[700]),
               ),
             ),
