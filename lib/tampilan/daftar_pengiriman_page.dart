@@ -1,27 +1,49 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../data/data_contoh.dart';
+import '../data/preferensi.dart';
 import '../model/pengiriman.dart';
 import '../widget/kartu_pengiriman.dart';
 import '../widget/ringkasan_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
+import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
-  const DaftarPengirimanPage({super.key});
+  const DaftarPengirimanPage({super.key, this.onModeGelapBerubah});
+
+  final Future<void> Function(bool aktif)? onModeGelapBerubah;
 
   @override
   State<DaftarPengirimanPage> createState() => _DaftarPengirimanPageState();
 }
 
 class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
+  final _preferensi = Preferensi();
   late List<Pengiriman> _daftar;
   String _filterStatus = 'Semua';
+  bool _modeGelap = false;
 
   @override
   void initState() {
     super.initState();
     // Inisialisasi state daftar pengiriman dari data contoh
     _daftar = List<Pengiriman>.from(dataPengiriman);
+    _muatModeGelap();
+  }
+
+  Future<void> _muatModeGelap() async {
+    final aktif = await _preferensi.modeGelap();
+    if (!mounted) return;
+    setState(() => _modeGelap = aktif);
+  }
+
+  Future<void> _toggleModeGelap() async {
+    final aktif = !_modeGelap;
+    await _preferensi.setModeGelap(aktif);
+    await widget.onModeGelapBerubah?.call(aktif);
+    if (!mounted) return;
+    setState(() => _modeGelap = aktif);
   }
 
   List<Pengiriman> get _hasilSaring => _filterStatus == 'Semua'
@@ -43,7 +65,9 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       setState(() => _daftar.insert(0, hasil));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pengiriman ${hasil.resi} berhasil ditambahkan')),
+        SnackBar(
+          content: Text('Pengiriman ${hasil.resi} berhasil ditambahkan'),
+        ),
       );
     }
   }
@@ -52,9 +76,7 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
     // Menangkap aksi hapus dari layar detail (Tugas Praktikum E.3)
     final aksi = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (_) => DetailPengirimanPage(pengiriman: item),
-      ),
+      MaterialPageRoute(builder: (_) => DetailPengirimanPage(pengiriman: item)),
     );
 
     if (aksi == 'hapus') {
@@ -78,7 +100,26 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Pengiriman')),
+      appBar: AppBar(
+        title: const Text('Daftar Pengiriman'),
+        actions: [
+          IconButton(
+            tooltip: _modeGelap ? 'Gunakan mode terang' : 'Gunakan mode gelap',
+            icon: Icon(_modeGelap ? Icons.light_mode : Icons.dark_mode),
+            onPressed: _toggleModeGelap,
+          ),
+          IconButton(
+            tooltip: 'Kelola stok gudang',
+            icon: const Icon(Icons.warehouse_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StokPage()),
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           // Widget Ringkasan Pengiriman & Total Nilai Barang
@@ -109,9 +150,8 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
               alignment: Alignment.centerLeft,
               child: Text(
                 'Menampilkan ${_hasilSaring.length} dari ${_daftar.length} data',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[700],
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Colors.grey[700]),
               ),
             ),
           ),

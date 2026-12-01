@@ -1,6 +1,4 @@
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../model/pengiriman.dart';
 
 class KartuPengiriman extends StatelessWidget {
@@ -38,7 +36,7 @@ class KartuPengiriman extends StatelessWidget {
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: _warnaStatus(context).withOpacity(0.15),
+                backgroundColor: _warnaStatus(context).withValues(alpha: 0.15),
                 child: Icon(Icons.inventory_2, color: _warnaStatus(context)),
               ),
               const SizedBox(width: 12),
@@ -63,7 +61,7 @@ class KartuPengiriman extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _warnaStatus(context).withOpacity(0.12),
+                  color: _warnaStatus(context).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
