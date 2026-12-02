@@ -9,6 +9,8 @@ import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'stok_page.dart';
 import 'order_page.dart';
+import 'pindai_page.dart';
+import 'peta_armada_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
   const DaftarPengirimanPage({super.key, this.onModeGelapBerubah});
@@ -116,6 +118,28 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const StokPage()),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Pindai kode barang',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () {
+              Navigator.push<List<String>>(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Posisi armada dan peta',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PetaArmadaPage(pengiriman: _daftar),
+                ),
               );
             },
           ),
