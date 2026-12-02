@@ -28,11 +28,54 @@ class StokRepository {
     return _store.add(db, stok.toMap());
   }
 
+  Future<void> tambahSatu({
+    required String kodeBarang,
+    required String namaBarang,
+    required String kodeGudang,
+  }) async {
+    final kode = kodeBarang.trim();
+    final nama = namaBarang.trim();
+    if (kode.isEmpty || nama.isEmpty || kodeGudang.trim().isEmpty) {
+      throw ArgumentError('Kode, nama barang, dan gudang wajib diisi');
+    }
+
+    final db = await _database;
+    await db.transaction((txn) async {
+      final stok = await _store.findFirst(
+        txn,
+        finder: Finder(
+          filter: Filter.and([
+            Filter.equals('kodeBarang', kode),
+            Filter.equals('kodeGudang', kodeGudang),
+          ]),
+        ),
+      );
+      if (stok == null) {
+        await _store.add(
+          txn,
+          Stok(
+            kodeBarang: kode,
+            namaBarang: nama,
+            kodeGudang: kodeGudang,
+            jumlah: 1,
+            diperbaruiPada: DateTime.now(),
+          ).toMap(),
+        );
+        return;
+      }
+
+      final nilai = Stok.fromMap(stok.key, stok.value);
+      await _store.record(stok.key).update(
+            txn,
+            nilai.salinDengan(jumlah: nilai.jumlah + 1).toMap(),
+          );
+    });
+  }
+
   Future<List<Stok>> ambilSemua({String? kodeGudang, String? kataKunci}) async {
     final db = await _database;
-    final gudangFilter = kodeGudang == null
-        ? null
-        : Filter.equals('kodeGudang', kodeGudang);
+    final gudangFilter =
+        kodeGudang == null ? null : Filter.equals('kodeGudang', kodeGudang);
     final pencarianFilter = kataKunci == null || kataKunci.trim().isEmpty
         ? null
         : Filter.matchesRegExp(

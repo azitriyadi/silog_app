@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Aplikasi menggunakan kamera untuk memindai kode barang dan mengambil foto bukti serah terima.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Aplikasi menggunakan lokasi untuk mencatat titik serah terima pengiriman.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
